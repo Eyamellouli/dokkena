@@ -415,3 +415,46 @@ a:hover { color: var(--dk-blue-dark); }
     color: var(--dk-text);
     border-bottom: 1px solid var(--dk-border);
 }
+
+/* ---------- Partie 2 : filtres par catégorie, pagination ---------- */
+.badge-grey { background: #F1EFE8; color: #5F5E5A; }
+a.badge-soft:hover { filter: brightness(.96); }
+
+.category-filter {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.category-filter .chip {
+    padding: 7px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dk-muted);
+    background: var(--dk-surface);
+    border: 1px solid var(--dk-border);
+    border-radius: 999px;
+    transition: .2s;
+}
+
+.category-filter .chip:hover { color: var(--dk-text); border-color: #D9D5CD; }
+
+.category-filter .chip.active {
+    color: #FFFFFF;
+    background: var(--dk-blue);
+    border-color: var(--dk-blue);
+}
+
+.pagination .page-link {
+    color: var(--dk-blue);
+    border-color: var(--dk-border);
+}
+
+.pagination .page-item.active .page-link {
+    background: var(--dk-blue);
+    border-color: var(--dk-blue);
+    color: #FFFFFF;
+}
+
+.pagination .page-link:focus { box-shadow: 0 0 0 3px var(--dk-blue-soft); }

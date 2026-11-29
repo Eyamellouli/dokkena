@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Data\DishCatalog;
+use App\Models\Dish;
 
 class PageController extends Controller
 {
-    public function home(DishCatalog $catalog)
+    public function home()
     {
         return view('pages.home', [
-            'latestDishes' => $catalog->latest(3),
+            'latestDishes' => Dish::with('category')->latest('id')->take(3)->get(),
         ]);
     }
 

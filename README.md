@@ -7,7 +7,7 @@ Projet Laravel réalisé en suivant le cours en trois parties :
 | Partie | Contenu | État |
 | --- | --- | --- |
 | 1 | Vitrine Blade : routes, contrôleurs, layout, partiels, contact | ✅ terminée |
-| 2 | Base de données, migrations, seeders, CRUD catégories et plats | à venir |
+| 2 | Base de données, migrations, seeders, CRUD catégories et plats | ✅ terminée |
 | 3 | Fortify, rôles et permissions, avis, images, panier | à venir |
 | Bonus | Ansahni (assistante IA), serveur MCP | à venir |
 
@@ -23,12 +23,14 @@ copy .env.example .env
 php artisan key:generate
 ```
 
-3. Créer la base `dokkena` dans MySQL (Laragon : bouton **Database**, ou HeidiSQL → clic droit → Créer → Base de données), puis :
+3. Créer la base vide `dokkena` dans MySQL (phpMyAdmin ou HeidiSQL, interclassement `utf8mb4_unicode_ci`), puis :
 
 ```bash
-php artisan migrate
+php artisan migrate:fresh --seed
 php artisan serve
 ```
+
+`migrate:fresh --seed` recrée toutes les tables et insère les 7 catégories et les 12 plats de démonstration.
 
 4. Ouvrir <http://127.0.0.1:8000>.
 
@@ -47,10 +49,27 @@ php artisan serve
 
 Cas limites à tester : `/dishes/999` (404, plat inconnu), `/dishes/abc` (404, contrainte `whereNumber`), formulaire vide.
 
+## Partie 2 : base de données et CRUD
+
+| Élément | Détail |
+| --- | --- |
+| Migrations | `categories` (nom unique) puis `dishes` (clé étrangère `category_id`, `cascadeOnDelete`) |
+| Modèles | `Category` (`hasMany`) et `Dish` (`belongsTo`), champs autorisés avec `#[Fillable]` |
+| Seeders | `CategorySeeder` puis `DishSeeder`, appelés dans cet ordre par `DatabaseSeeder` |
+| Back-office | `/admin` (template AdminLTE 4, licence MIT) : tableau de bord, CRUD des catégories et des plats (7 actions chacun) |
+| Formulaires | validation `$request->validate()`, `@error`, `old()`, composants `<x-form.input>`, `<x-form.textarea>`, `<x-alert>` |
+| Messages | `->with('success', …)` affiché par `<x-alert>` dans le layout d'administration |
+| Pagination | 10 lignes par page dans l'admin, 12 plats sur la carte, `Paginator::useBootstrapFive()`, textes en français (`lang/fr`) |
+| N + 1 | `with('category')` et `withCount('dishes')` dans les listes |
+| Site public | `/dishes` et `/dishes/{dish}` lisent la base (liaison de modèle → 404 automatique), page `/categories/{category}` |
+
+Routes du back-office : `Route::prefix('admin')->name('admin.')` avec `Route::resource('categories', …)->names('category')` et `Route::resource('dishes', …)->names('dish')`.
+
+> Le back-office n'est pas encore protégé : l'authentification et les rôles arrivent en partie 3.
+
 ## Organisation du code (partie 1)
 
 ```
-app/Data/DishCatalog.php              tableau provisoire des plats (remplacé par le modèle Dish en partie 2)
 app/Http/Controllers/PageController   accueil et à propos
 app/Http/Controllers/DishController   liste et fiche des plats (404)
 app/Http/Controllers/ContactController formulaire GET / POST
@@ -61,9 +80,8 @@ resources/views/errors/404            page 404 personnalisée
 public/css/dokkena.css                thème clair de Dokkena, chargé après le CSS du template
 ```
 
-## Sortie de `php artisan route:list --except-vendor`
+## Sortie de `php artisan route:list --except-vendor` (partie 1)
 
-> À régénérer sur votre machine après `composer install` et à coller ici.
 
 ```
   GET|HEAD   / ........................... page.home › PageController@home

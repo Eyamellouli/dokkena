@@ -2,28 +2,23 @@
 
 namespace App\Http\Controllers;
 
-use App\Data\DishCatalog;
+use App\Models\Category;
+use App\Models\Dish;
 
 class DishController extends Controller
 {
-    public function index(DishCatalog $catalog)
+    public function index()
     {
-        return view('dishes.index', [
-            'dishes' => $catalog->all(),
-        ]);
+        // La carte suit l'ordre des catégories (Entrées, Soupes, Couscous…)
+        $dishes = Dish::with('category')->orderBy('category_id')->orderBy('name')->paginate(12);
+        $categories = Category::orderBy('id')->get();
+
+        return view('dishes.index', compact('dishes', 'categories'));
     }
 
-    public function show(DishCatalog $catalog, int $id)
+    // Liaison de modèle : plat inconnu → 404 automatique
+    public function show(Dish $dish)
     {
-        $dish = $catalog->find($id);
-
-        if ($dish === null) {
-            abort(404); // plat inconnu
-        }
-
-        return view('dishes.show', [
-            'id' => $id,
-            'dish' => $dish,
-        ]);
+        return view('dishes.show', compact('dish'));
     }
 }

@@ -70,9 +70,9 @@
                 <h2 class="section-heading">Les derniers plats à la carte</h2>
             </div>
             <div class="row g-4">
-                @forelse ($latestDishes as $id => $dish)
+                @forelse ($latestDishes as $dish)
                     <div class="col-lg-4 col-md-6 wow fadeInUp">
-                        @include('partials.dish-card', ['id' => $id, 'dish' => $dish])
+                        @include('partials.dish-card', ['dish' => $dish])
                     </div>
                 @empty
                     <p class="text-center">Aucun plat pour le moment.</p>

@@ -1,0 +1,153 @@
+/* Dokkena — thème clair du back-office, chargé après adminlte.min.css */
+
+:root,
+[data-bs-theme=light] {
+    --bs-primary: #1E5AA8;
+    --bs-primary-rgb: 30, 90, 168;
+    --bs-link-color: #1E5AA8;
+    --bs-link-color-rgb: 30, 90, 168;
+    --bs-link-hover-color: #174A8C;
+    --bs-body-font-family: 'Inter', system-ui, sans-serif;
+    --bs-body-color: #1F2328;
+    --bs-secondary-color: #6B6F76;
+    --bs-border-color: #ECEAE5;
+    --bs-tertiary-bg: #FAF9F6;
+    --bs-tertiary-bg-rgb: 250, 249, 246;
+}
+
+body { font-size: 15px; }
+
+.btn-primary {
+    --bs-btn-bg: #1E5AA8;
+    --bs-btn-border-color: #1E5AA8;
+    --bs-btn-hover-bg: #174A8C;
+    --bs-btn-hover-border-color: #174A8C;
+    --bs-btn-active-bg: #174A8C;
+    --bs-btn-active-border-color: #174A8C;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: #1E5AA8;
+    --bs-btn-border-color: #1E5AA8;
+    --bs-btn-hover-bg: #1E5AA8;
+    --bs-btn-hover-border-color: #1E5AA8;
+}
+
+.btn { border-radius: 8px; }
+
+.form-control,
+.form-select {
+    border-radius: 8px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #1E5AA8;
+    box-shadow: 0 0 0 3px #E8EFF8;
+}
+
+.form-check-input:checked {
+    background-color: #1E5AA8;
+    border-color: #1E5AA8;
+}
+
+/* Menu latéral clair */
+.app-sidebar { --lte-sidebar-color: #1F2328; }
+
+.sidebar-brand { border-bottom: 1px solid #ECEAE5; }
+
+.sidebar-brand .brand-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+}
+
+.brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: #1E5AA8;
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sidebar-brand .brand-text {
+    font-weight: 600;
+    font-size: 1.15rem;
+    color: #1F2328;
+}
+
+.sidebar-menu .nav-link { color: #4A4F57; border-radius: 8px; }
+.sidebar-menu .nav-link:hover { background: #F3F1EC; color: #1F2328; }
+
+.sidebar-menu .nav-link.active {
+    background: #E8EFF8 !important;
+    color: #174A8C !important;
+    font-weight: 500;
+}
+
+.sidebar-menu .nav-header {
+    font-size: 11px;
+    letter-spacing: .08em;
+    color: #9A9DA3;
+}
+
+.app-header { border-bottom: 1px solid #ECEAE5; }
+.app-content-header h3 { font-weight: 600; }
+
+/* Cartes et tableaux */
+.card {
+    border: 1px solid #ECEAE5;
+    border-radius: 12px;
+    box-shadow: none;
+}
+
+.card-header { background: transparent; border-bottom: 1px solid #ECEAE5; }
+
+.table > :not(caption) > * > * { padding: .75rem .9rem; }
+.table thead th {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: #6B6F76;
+    font-weight: 600;
+    background: #FAF9F6;
+}
+
+.thumb {
+    width: 48px;
+    height: 36px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #ECEAE5;
+}
+
+.price { color: #C4623F !important; font-weight: 600; }
+
+.stat-card .stat-value { font-size: 2rem; font-weight: 600; line-height: 1.1; }
+.stat-card .stat-label { color: #6B6F76; font-size: 14px; }
+.stat-card .stat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.badge-soft { font-weight: 500; padding: .35em .7em; border-radius: 999px; }
+.badge-blue { background: #E8EFF8; color: #174A8C; }
+.badge-terracotta { background: #F8EAE4; color: #9A4528; }
+.badge-olive { background: #EEF3E8; color: #4F6B38; }
+.badge-grey { background: #F1EFE8; color: #5F5E5A; }
+
+.pagination { margin-bottom: 0; }
+.page-link { color: #1E5AA8; }
+.active > .page-link, .page-link.active { background-color: #1E5AA8; border-color: #1E5AA8; }
+
+dl.details dt { font-size: 13px; font-weight: 500; color: #6B6F76; }
+dl.details dd { margin-bottom: 1rem; }

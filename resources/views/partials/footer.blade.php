@@ -14,6 +14,7 @@
                 <a class="btn btn-link" href="{{ route('page.about') }}">À propos</a>
                 <a class="btn btn-link" href="{{ route('dish.index') }}">La carte</a>
                 <a class="btn btn-link" href="{{ route('contact.create') }}">Contact</a>
+                <a class="btn btn-link" href="{{ route('admin.dashboard') }}">Espace gestion</a>
             </div>
             <div class="col-lg-3 col-md-6">
                 <h6 class="footer-title">Nous trouver</h6>

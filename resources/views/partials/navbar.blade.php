@@ -10,7 +10,7 @@
         <div class="navbar-nav ms-auto py-0 pe-lg-4">
             <a href="{{ route('page.home') }}" class="nav-item nav-link {{ request()->routeIs('page.home') ? 'active' : '' }}">Accueil</a>
             <a href="{{ route('page.about') }}" class="nav-item nav-link {{ request()->routeIs('page.about') ? 'active' : '' }}">À propos</a>
-            <a href="{{ route('dish.index') }}" class="nav-item nav-link {{ request()->routeIs('dish.*') ? 'active' : '' }}">La carte</a>
+            <a href="{{ route('dish.index') }}" class="nav-item nav-link {{ request()->routeIs('dish.*', 'category.*') ? 'active' : '' }}">La carte</a>
             <a href="{{ route('contact.create') }}" class="nav-item nav-link {{ request()->routeIs('contact.*') ? 'active' : '' }}">Contact</a>
         </div>
         <a href="{{ route('dish.index') }}" class="btn btn-primary py-2 px-4">Commander</a>
