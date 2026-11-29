@@ -39,6 +39,7 @@
     @include('partials.navbar')
 
     <main>
+        @include('partials.flash')
         @yield('content')
     </main>
 

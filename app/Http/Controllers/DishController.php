@@ -19,6 +19,12 @@ class DishController extends Controller
     // Liaison de modèle : plat inconnu → 404 automatique
     public function show(Dish $dish)
     {
-        return view('dishes.show', compact('dish'));
+        // avis + auteurs en une seule fois (pas de N + 1)
+        $dish->load(['category', 'reviews' => fn ($query) => $query->latest('id'), 'reviews.user']);
+
+        return view('dishes.show', [
+            'dish' => $dish,
+            'averageRating' => round($dish->reviews->avg('rating') ?? 0, 1),
+        ]);
     }
 }

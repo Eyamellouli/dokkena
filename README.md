@@ -8,33 +8,40 @@ Projet Laravel réalisé en suivant le cours en trois parties :
 | --- | --- | --- |
 | 1 | Vitrine Blade : routes, contrôleurs, layout, partiels, contact | ✅ terminée |
 | 2 | Base de données, migrations, seeders, CRUD catégories et plats | ✅ terminée |
-| 3 | Fortify, rôles et permissions, avis, images, panier | à venir |
+| 3 | Fortify, rôles et permissions, avis, images, panier | ✅ terminée |
 | Bonus | Ansahni (assistante IA), serveur MCP | à venir |
 
 ## Installation (Laragon)
 
-1. Copier le dossier `dokkena` dans `C:\laragon\www\`.
-2. Ouvrir le **Terminal** de Laragon dans ce dossier :
+1. Copier le dossier `dokkena` dans `C:\laragon\www\`, créer la base vide `dokkena` dans MySQL (`utf8mb4_unicode_ci`).
+2. Dans le terminal de Laragon :
 
 ```bash
 cd C:\laragon\www\dokkena
 composer install
 copy .env.example .env
 php artisan key:generate
-```
-
-3. Créer la base vide `dokkena` dans MySQL (phpMyAdmin ou HeidiSQL, interclassement `utf8mb4_unicode_ci`), puis :
-
-```bash
+php artisan storage:link
 php artisan migrate:fresh --seed
 php artisan serve
 ```
 
-`migrate:fresh --seed` recrée toutes les tables et insère les 7 catégories et les 12 plats de démonstration.
+3. Ouvrir <http://127.0.0.1:8000>.
 
-4. Ouvrir <http://127.0.0.1:8000>.
+`migrate:fresh --seed` recrée toutes les tables et insère les rôles, les comptes de démonstration, les 7 catégories, les 12 plats (photos copiées sur le disque public) et quelques avis.
 
-> Avec Laragon, le site est aussi disponible sur <http://dokkena.test> après un clic sur **Recharger** (Apache).
+## Comptes de démonstration
+
+Mot de passe commun : **`Dokkena2026!`** (comptes de test, à supprimer avant toute mise en production).
+
+| Rôle | E-mail | Ce qu'il peut faire |
+| --- | --- | --- |
+| admin | `admin@dokkena.test` | tout (règle `Gate::before`), page « Rôles et droits », rôles des comptes |
+| manager | `manager@dokkena.test` | catégories et plats (`category.manage`, `dish.manage`) |
+| support | `support@dokkena.test` | modérer les avis, lire les messages (`review.moderate`, `contact.view`) |
+| customer | `client@dokkena.test` | panier, avis sur les plats, suppression de ses propres avis |
+
+Tout nouveau compte créé par l'inscription reçoit le rôle `customer`.
 
 ## Pages de la partie 1
 
@@ -67,6 +74,28 @@ Routes du back-office : `Route::prefix('admin')->name('admin.')` avec `Route::re
 
 > Le back-office n'est pas encore protégé : l'authentification et les rôles arrivent en partie 3.
 
+## Partie 3 : sécurité et authentification
+
+| Critère | Où le trouver |
+| --- | --- |
+| Authentification Fortify | `config/fortify.php` (inscription, mot de passe oublié, `home` = `/`), `FortifyServiceProvider` (4 vues, 5 essais de connexion par minute), vues `resources/views/auth/`, `CreateNewUser` (rôle `customer`) ; e-mails dans `storage/logs/laravel.log` (`MAIL_MAILER=log`) |
+| Rôles, permissions, page des droits | `spatie/laravel-permission` v7, `RolePermissionSeeder`, alias `role` / `permission` dans `bootstrap/app.php`, `permission:` sur chaque route `/admin`, menu en `@can`, `Admin\RoleController` (cases à cocher, `syncPermissions`), `Admin\UserController` (`syncRoles`, pas de modification de son propre rôle), `Gate::before` pour admin |
+| Policy et `#[Authorize]` | `ReviewPolicy::delete()` (auteur ou `review.moderate`), `ReviewController` avec `#[Middleware('auth')]`, `#[Middleware('throttle:10,1')]` et `#[Authorize('delete', 'review')]`, bouton en `@can` |
+| Form Requests et français | `app/Http/Requests/` (une classe par formulaire d'écriture, `messages()`, `attributes()`), `lang/fr/validation.php`, `auth.php`, `passwords.php`, `APP_LOCALE=fr` |
+| Images | `store('dishes', 'public')`, ancienne photo supprimée au remplacement et à la suppression (y compris les plats d'une catégorie supprimée), `File::image()->max(2048)`, accesseur `image_url` avec image par défaut |
+| Panier en session | `CartController` (index, add, remove, clear), tableau `[id => quantité]`, prix relus en base, compteur dans le menu |
+
+### Paquets ajoutés
+
+```bash
+composer require laravel/fortify
+php artisan fortify:install
+composer require spatie/laravel-permission
+php artisan vendor:publish --provider="Spatie\Permission\PermissionServiceProvider"
+php artisan lang:publish
+php artisan storage:link
+```
+
 ## Organisation du code (partie 1)
 
 ```
@@ -80,7 +109,9 @@ resources/views/errors/404            page 404 personnalisée
 public/css/dokkena.css                thème clair de Dokkena, chargé après le CSS du template
 ```
 
-## Sortie de `php artisan route:list --except-vendor` (partie 1)
+## Sortie de `php artisan route:list --except-vendor`
+
+> À remplacer par la sortie complète après la partie 3. Ci-dessous : la sortie de la partie 1.
 
 
 ```
@@ -98,4 +129,5 @@ public/css/dokkena.css                thème clair de Dokkena, chargé après le
 
 - Template **Restoran** de [HTML Codex](https://htmlcodex.com), distribué par [ThemeWagon](https://themewagon.com), licence Creative Commons Attribution 4.0 (voir `public/lib/RESTORAN-LICENSE.txt`). Le lien de crédit est conservé dans le pied de page, comme l'exige la licence.
 - Thème clair Dokkena (`public/css/dokkena.css`) : fond crème, bleu Sidi Bou Saïd, terracotta pour les prix, polices Inter et Fraunces.
-- Les images de `public/img/dishes/` sont provisoires : remplacez-les par de vraies photos **en gardant le même nom de fichier** (format 4:3 conseillé, par exemple 800 × 600).
+- Les images de `public/img/dishes/` sont provisoires : remplacez-les par de vraies photos **en gardant le même nom de fichier** (format 4:3 conseillé, par exemple 800 × 600), puis relancez `php artisan migrate:fresh --seed` pour les copier sur le disque public.
+- Back-office : template [AdminLTE 4](https://adminlte.io) (licence MIT), fichiers dans `public/adminlte/`.

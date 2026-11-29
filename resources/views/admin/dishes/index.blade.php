@@ -25,7 +25,7 @@
                 <tbody>
                     @forelse ($dishes as $dish)
                         <tr>
-                            <td><img src="{{ asset($dish->image ?? 'img/dishes/placeholder.jpg') }}" alt="" class="thumb"></td>
+                            <td><img src="{{ $dish->image_url }}" alt="" class="thumb"></td>
                             <td class="fw-medium">
                                 {{ $dish->name }}
                                 @if ($dish->is_spicy)

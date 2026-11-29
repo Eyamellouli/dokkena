@@ -1,6 +1,6 @@
 <article class="dish-card h-100">
     <a href="{{ route('dish.show', $dish) }}" class="dish-card-image">
-        <img src="{{ asset($dish->image ?? 'img/dishes/placeholder.jpg') }}" alt="{{ $dish->name }}" loading="lazy">
+        <img src="{{ $dish->image_url }}" alt="{{ $dish->name }}" loading="lazy">
     </a>
     <div class="dish-card-body">
         <div class="d-flex flex-wrap gap-2 mb-2">
@@ -18,7 +18,17 @@
         <p class="dish-card-text">{{ $dish->description }}</p>
         <div class="d-flex justify-content-between align-items-center mt-auto">
             <span class="price">{{ number_format($dish->price, 2, ',', ' ') }} DT</span>
-            <a href="{{ route('dish.show', $dish) }}" class="btn btn-outline-primary btn-sm">Voir le plat</a>
+            <div class="d-flex gap-2">
+                <a href="{{ route('dish.show', $dish) }}" class="btn btn-outline-primary btn-sm">Voir le plat</a>
+                @if ($dish->stock > 0)
+                    <form method="POST" action="{{ route('cart.add', $dish) }}">
+                        @csrf
+                        <button type="submit" class="btn btn-primary btn-sm" aria-label="Ajouter {{ $dish->name }} au panier">
+                            <i class="fa fa-cart-plus"></i>
+                        </button>
+                    </form>
+                @endif
+            </div>
         </div>
     </div>
 </article>

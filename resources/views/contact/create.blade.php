@@ -21,31 +21,35 @@
                     </div>
                 </div>
                 <div class="col-lg-8">
-                    <form method="POST" action="{{ route('contact.store') }}" class="form-card">
+                    <form method="POST" action="{{ route('contact.store') }}" class="form-card" novalidate>
                         @csrf
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <input type="text" class="form-control" id="name" name="name" placeholder="Votre nom" required>
+                                    <input type="text" class="form-control @error('name') is-invalid @enderror" id="name" name="name" placeholder="Votre nom" value="{{ old('name') }}">
                                     <label for="name">Votre nom</label>
+                                    @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <input type="email" class="form-control" id="email" name="email" placeholder="Votre e-mail" required>
+                                    <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email" placeholder="Votre e-mail" value="{{ old('email') }}">
                                     <label for="email">Votre e-mail</label>
+                                    @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
                             </div>
                             <div class="col-12">
                                 <div class="form-floating">
-                                    <input type="text" class="form-control" id="subject" name="subject" placeholder="Sujet" required>
+                                    <input type="text" class="form-control @error('subject') is-invalid @enderror" id="subject" name="subject" placeholder="Sujet" value="{{ old('subject') }}">
                                     <label for="subject">Sujet</label>
+                                    @error('subject')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
                             </div>
                             <div class="col-12">
                                 <div class="form-floating">
-                                    <textarea class="form-control" id="message" name="message" placeholder="Votre message" style="height: 160px" required></textarea>
+                                    <textarea class="form-control @error('message') is-invalid @enderror" id="message" name="message" placeholder="Votre message" style="height: 160px">{{ old('message') }}</textarea>
                                     <label for="message">Votre message</label>
+                                    @error('message')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
                             </div>
                             <div class="col-12">

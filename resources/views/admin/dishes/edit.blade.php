@@ -5,7 +5,7 @@
 @section('content')
     <div class="card" style="max-width: 900px;">
         <div class="card-body">
-            <form method="POST" action="{{ route('admin.dish.update', $dish) }}">
+            <form method="POST" action="{{ route('admin.dish.update', $dish) }}" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
 

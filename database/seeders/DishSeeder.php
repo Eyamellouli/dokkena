@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Category;
 use App\Models\Dish;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 
 class DishSeeder extends Seeder
 {
@@ -40,15 +41,19 @@ class DishSeeder extends Seeder
             ],
         ];
 
+        // Les photos de démonstration sont copiées sur le disque public (storage/app/public/dishes),
+        // comme celles envoyées depuis le back-office
         foreach ($menu as $categoryName => $dishes) {
             $category = Category::where('name', $categoryName)->first();
 
             foreach ($dishes as [$name, $price, $stock, $image, $description, $allergens, $spicy]) {
+                Storage::disk('public')->put("dishes/$image.jpg", file_get_contents(public_path("img/dishes/$image.jpg")));
+
                 $category->dishes()->create([
                     'name' => $name,
                     'price' => $price,
                     'stock' => $stock,
-                    'image' => "img/dishes/$image.jpg",
+                    'image' => "dishes/$image.jpg",
                     'description' => $description,
                     'allergens' => $allergens,
                     'is_spicy' => $spicy,

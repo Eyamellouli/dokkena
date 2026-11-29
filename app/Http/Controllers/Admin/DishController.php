@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreDishRequest;
+use App\Http\Requests\UpdateDishRequest;
 use App\Models\Category;
 use App\Models\Dish;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class DishController extends Controller
 {
@@ -24,9 +26,14 @@ class DishController extends Controller
         return view('admin.dishes.create', compact('categories'));
     }
 
-    public function store(Request $request)
+    public function store(StoreDishRequest $request)
     {
-        $data = $request->validate($this->rules());
+        $data = $request->validated();
+
+        if ($request->hasFile('image')) {
+            // nom unique choisi par Laravel, ex. dishes/aZ3x….jpg
+            $data['image'] = $request->file('image')->store('dishes', 'public');
+        }
 
         Dish::create($data);
 
@@ -46,9 +53,18 @@ class DishController extends Controller
         return view('admin.dishes.edit', compact('dish', 'categories'));
     }
 
-    public function update(Request $request, Dish $dish)
+    public function update(UpdateDishRequest $request, Dish $dish)
     {
-        $data = $request->validate($this->rules());
+        $data = $request->validated();
+
+        if ($request->hasFile('image')) {
+            // nouvelle photo : on supprime l'ancienne avant d'enregistrer la nouvelle
+            if ($dish->image) {
+                Storage::disk('public')->delete($dish->image);
+            }
+            $data['image'] = $request->file('image')->store('dishes', 'public');
+        }
+        // sans nouvelle photo, on ne touche pas à image : l'ancienne est conservée
 
         $dish->update($data);
 
@@ -58,23 +74,13 @@ class DishController extends Controller
 
     public function destroy(Dish $dish)
     {
+        if ($dish->image) {
+            Storage::disk('public')->delete($dish->image);
+        }
+
         $dish->delete();
 
         return to_route('admin.dish.index')
             ->with('success', 'Plat supprimé.');
-    }
-
-    /** Règles communes à store et update (l'envoi d'image arrive en partie 3). */
-    private function rules(): array
-    {
-        return [
-            'name' => 'required|max:150',
-            'category_id' => 'required|exists:categories,id',
-            'price' => 'required|numeric|min:0',
-            'stock' => 'required|integer|min:0',
-            'description' => 'nullable|max:1000',
-            'allergens' => 'nullable|max:255',
-            'is_spicy' => 'boolean',
-        ];
     }
 }

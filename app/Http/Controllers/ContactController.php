@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreContactRequest;
+use App\Models\ContactMessage;
 use Illuminate\Http\Request;
 
 class ContactController extends Controller
@@ -11,14 +13,22 @@ class ContactController extends Controller
         return view('contact.create');
     }
 
-    public function store(Request $request)
+    public function store(StoreContactRequest $request)
     {
-        $name = $request->input('name');
-        $email = $request->input('email');
-        $subject = $request->input('subject');
-        $message = $request->input('message');
+        $message = ContactMessage::create($request->validated());
 
-        // La validation sera ajoutée en partie 3 (Form Request).
-        return view('contact.thanks', compact('name', 'email', 'subject', 'message'));
+        // Post / Redirect / Get : les données envoyées passent par la session flash
+        return to_route('contact.thanks')->with('contact', $message->only(['name', 'email', 'subject', 'message']));
+    }
+
+    public function thanks(Request $request)
+    {
+        $contact = $request->session()->get('contact');
+
+        if ($contact === null) {
+            return to_route('contact.create');
+        }
+
+        return view('contact.thanks', $contact);
     }
 }

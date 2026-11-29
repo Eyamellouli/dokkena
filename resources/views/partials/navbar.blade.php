@@ -13,6 +13,39 @@
             <a href="{{ route('dish.index') }}" class="nav-item nav-link {{ request()->routeIs('dish.*', 'category.*') ? 'active' : '' }}">La carte</a>
             <a href="{{ route('contact.create') }}" class="nav-item nav-link {{ request()->routeIs('contact.*') ? 'active' : '' }}">Contact</a>
         </div>
-        <a href="{{ route('dish.index') }}" class="btn btn-primary py-2 px-4">Commander</a>
+
+        <div class="d-flex align-items-center gap-2 nav-actions">
+            {{-- Panier : nombre d'articles en session --}}
+            <a href="{{ route('cart.index') }}" class="btn btn-light-outline cart-link {{ request()->routeIs('cart.*') ? 'active' : '' }}" aria-label="Panier">
+                <i class="fa fa-shopping-basket"></i>
+                <span class="cart-count">{{ array_sum(session('cart', [])) }}</span>
+            </a>
+
+            @auth
+                <div class="dropdown">
+                    <button class="btn btn-light-outline dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fa fa-user-circle me-1"></i>{{ auth()->user()->name }}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        @canany(['category.manage', 'dish.manage', 'review.moderate', 'contact.view', 'role.manage'])
+                            <li><a class="dropdown-item" href="{{ route('admin.dashboard') }}"><i class="fa fa-cog me-2"></i>Espace gestion</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                        @endcanany
+                        <li>
+                            {{-- la déconnexion est un formulaire POST, jamais un lien GET --}}
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="dropdown-item"><i class="fa fa-sign-out-alt me-2"></i>Déconnexion</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            @endauth
+
+            @guest
+                <a href="{{ route('login') }}" class="btn btn-light-outline">Connexion</a>
+                <a href="{{ route('register') }}" class="btn btn-primary">Créer un compte</a>
+            @endguest
+        </div>
     </div>
 </nav>

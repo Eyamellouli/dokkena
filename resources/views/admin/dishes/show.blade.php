@@ -17,7 +17,7 @@
         <div class="card-body">
             <div class="row g-4">
                 <div class="col-md-4">
-                    <img src="{{ asset($dish->image ?? 'img/dishes/placeholder.jpg') }}" alt="{{ $dish->name }}" class="img-fluid rounded-3 border">
+                    <img src="{{ $dish->image_url }}" alt="{{ $dish->name }}" class="img-fluid rounded-3 border">
                 </div>
                 <div class="col-md-8">
                     <dl class="details mb-0">

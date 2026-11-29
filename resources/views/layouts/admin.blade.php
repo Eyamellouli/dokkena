@@ -30,11 +30,25 @@
                         </a>
                     </li>
                 </ul>
-                <ul class="navbar-nav ms-auto">
+                <ul class="navbar-nav ms-auto align-items-center">
                     <li class="nav-item">
                         <a class="nav-link" href="{{ route('page.home') }}" target="_blank">
                             <i class="bi bi-box-arrow-up-right me-1"></i> Voir le site
                         </a>
+                    </li>
+                    <li class="nav-item d-none d-md-block">
+                        <span class="nav-link text-secondary">
+                            <i class="bi bi-person-circle me-1"></i>{{ auth()->user()->name }}
+                            <span class="badge badge-soft badge-blue ms-1">{{ auth()->user()->getRoleNames()->first() }}</span>
+                        </span>
+                    </li>
+                    <li class="nav-item">
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="btn btn-sm btn-light ms-2">
+                                <i class="bi bi-box-arrow-right"></i> Déconnexion
+                            </button>
+                        </form>
                     </li>
                 </ul>
             </div>
@@ -57,19 +71,63 @@
                                 <p>Tableau de bord</p>
                             </a>
                         </li>
-                        <li class="nav-header">CARTE</li>
-                        <li class="nav-item">
-                            <a href="{{ route('admin.category.index') }}" class="nav-link {{ request()->routeIs('admin.category.*') ? 'active' : '' }}">
-                                <i class="nav-icon bi bi-tags"></i>
-                                <p>Catégories</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="{{ route('admin.dish.index') }}" class="nav-link {{ request()->routeIs('admin.dish.*') ? 'active' : '' }}">
-                                <i class="nav-icon bi bi-egg-fried"></i>
-                                <p>Plats</p>
-                            </a>
-                        </li>
+
+                        {{-- @can n'affiche que les liens autorisés ; les routes restent protégées par permission: --}}
+                        @canany(['category.manage', 'dish.manage'])
+                            <li class="nav-header">CARTE</li>
+                        @endcanany
+                        @can('category.manage')
+                            <li class="nav-item">
+                                <a href="{{ route('admin.category.index') }}" class="nav-link {{ request()->routeIs('admin.category.*') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-tags"></i>
+                                    <p>Catégories</p>
+                                </a>
+                            </li>
+                        @endcan
+                        @can('dish.manage')
+                            <li class="nav-item">
+                                <a href="{{ route('admin.dish.index') }}" class="nav-link {{ request()->routeIs('admin.dish.*') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-egg-fried"></i>
+                                    <p>Plats</p>
+                                </a>
+                            </li>
+                        @endcan
+
+                        @canany(['review.moderate', 'contact.view'])
+                            <li class="nav-header">SERVICE CLIENT</li>
+                        @endcanany
+                        @can('review.moderate')
+                            <li class="nav-item">
+                                <a href="{{ route('admin.review.index') }}" class="nav-link {{ request()->routeIs('admin.review.*') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-star"></i>
+                                    <p>Avis</p>
+                                </a>
+                            </li>
+                        @endcan
+                        @can('contact.view')
+                            <li class="nav-item">
+                                <a href="{{ route('admin.message.index') }}" class="nav-link {{ request()->routeIs('admin.message.*') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-envelope"></i>
+                                    <p>Messages</p>
+                                </a>
+                            </li>
+                        @endcan
+
+                        @can('role.manage')
+                            <li class="nav-header">ADMINISTRATION</li>
+                            <li class="nav-item">
+                                <a href="{{ route('admin.role.index') }}" class="nav-link {{ request()->routeIs('admin.role.*') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-shield-lock"></i>
+                                    <p>Rôles et droits</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ route('admin.user.index') }}" class="nav-link {{ request()->routeIs('admin.user.*') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-people"></i>
+                                    <p>Comptes</p>
+                                </a>
+                            </li>
+                        @endcan
                     </ul>
                 </nav>
             </div>

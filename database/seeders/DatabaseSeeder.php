@@ -2,22 +2,25 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
      * php artisan migrate:fresh --seed recrée la base de démonstration.
+     *
+     * Pas de WithoutModelEvents ici : laravel-permission a besoin des
+     * événements des modèles pour mettre à jour son cache des droits.
      */
     public function run(): void
     {
-        // Les catégories d'abord : les plats en dépendent (clé étrangère)
+        // L'ordre compte : rôles avant comptes, catégories avant plats, plats et comptes avant avis
         $this->call([
+            RolePermissionSeeder::class,
+            UserSeeder::class,
             CategorySeeder::class,
             DishSeeder::class,
+            ReviewSeeder::class,
         ]);
     }
 }

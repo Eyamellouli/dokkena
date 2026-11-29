@@ -5,7 +5,7 @@
 @section('content')
     <div class="card" style="max-width: 900px;">
         <div class="card-body">
-            <form method="POST" action="{{ route('admin.dish.store') }}">
+            <form method="POST" action="{{ route('admin.dish.store') }}" enctype="multipart/form-data">
                 @csrf
 
                 @include('admin.dishes.form')

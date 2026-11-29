@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreCategoryRequest;
+use App\Http\Requests\UpdateCategoryRequest;
 use App\Models\Category;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class CategoryController extends Controller
 {
@@ -21,14 +23,9 @@ class CategoryController extends Controller
         return view('admin.categories.create');
     }
 
-    public function store(Request $request)
+    public function store(StoreCategoryRequest $request)
     {
-        $data = $request->validate([
-            'name' => 'required|max:100|unique:categories',
-            'description' => 'nullable|max:500',
-        ]);
-
-        Category::create($data);
+        Category::create($request->validated());
 
         return to_route('admin.category.index')
             ->with('success', 'Catégorie créée.');
@@ -46,14 +43,9 @@ class CategoryController extends Controller
         return view('admin.categories.edit', compact('category'));
     }
 
-    public function update(Request $request, Category $category)
+    public function update(UpdateCategoryRequest $request, Category $category)
     {
-        $data = $request->validate([
-            'name' => 'required|max:100|unique:categories,name,' . $category->id,
-            'description' => 'nullable|max:500',
-        ]);
-
-        $category->update($data);
+        $category->update($request->validated());
 
         return to_route('admin.category.index')
             ->with('success', 'Catégorie modifiée.');
@@ -61,7 +53,11 @@ class CategoryController extends Controller
 
     public function destroy(Category $category)
     {
-        // cascadeOnDelete() : les plats de la catégorie sont supprimés aussi
+        // cascadeOnDelete() supprime les plats en base, mais pas leurs photos :
+        // on supprime d'abord les fichiers pour ne laisser aucune image orpheline
+        $images = $category->dishes()->whereNotNull('image')->pluck('image')->all();
+        Storage::disk('public')->delete($images);
+
         $category->delete();
 
         return to_route('admin.category.index')
