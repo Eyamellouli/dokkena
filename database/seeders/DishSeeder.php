@@ -30,6 +30,7 @@ class DishSeeder extends Seeder
                 ['Kammounia', 22, 0, 'kammounia', "Bœuf mijoté longuement au cumin et à l'ail, la recette de Sfax.", null, false],
             ],
             'Pâtes' => [
+
                 ['Makrouna au poulet', 16, 25, 'makrouna-poulet', "Pâtes en sauce rouge, poulet fondant, ail et piment doux.", 'gluten', true],
             ],
             'Pâtisseries' => [
@@ -47,18 +48,22 @@ class DishSeeder extends Seeder
             $category = Category::where('name', $categoryName)->first();
 
             foreach ($dishes as [$name, $price, $stock, $image, $description, $allergens, $spicy]) {
-                Storage::disk('public')->put("dishes/$image.jpg", file_get_contents(public_path("img/dishes/$image.jpg")));
+                // on prend la photo .png si elle existe, sinon la .jpg
+                $extension = file_exists(public_path("img/dishes/$image.png")) ? 'png' : 'jpg';
+                $file = "dishes/$image.$extension";
+                Storage::disk('public')->put($file, file_get_contents(public_path("img/$file")));
 
                 $category->dishes()->create([
                     'name' => $name,
                     'price' => $price,
                     'stock' => $stock,
-                    'image' => "dishes/$image.jpg",
+                    'image' => $file,
                     'description' => $description,
                     'allergens' => $allergens,
                     'is_spicy' => $spicy,
                 ]);
             }
+
         }
     }
 }
