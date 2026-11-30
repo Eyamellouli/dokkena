@@ -10,7 +10,7 @@ Projet Laravel réalisé en suivant le cours en trois parties :
 | 2 | Base de données, migrations, seeders, CRUD catégories et plats | ✅ terminée |
 | 3 | Fortify, rôles et permissions, avis, images, panier | ✅ terminée |
 | Bonus IA | Ansahni, l'assistante qui compose un menu (Laravel AI SDK + Gemini) | ✅ terminé |
-| Bonus MCP | Serveur MCP | à venir |
+| Bonus MCP | Serveur MCP « Dokkena » (laravel/mcp) : la carte consultable par un assistant IA | ✅ terminé |
 
 ## Installation (Laragon)
 
@@ -120,6 +120,28 @@ Puis, dans `.env`, la clé gratuite obtenue sur Google AI Studio (jamais sur Git
 
 ```
 GEMINI_API_KEY=votre_clé
+```
+
+## Bonus MCP : serveur Dokkena
+
+Le **Model Context Protocol** (MCP) permet à un assistant IA (Claude Desktop, MCP Inspector…) d'utiliser les données d'une application. Dokkena expose sa carte avec le paquet officiel `laravel/mcp`. Le serveur est **en lecture seule** : aucun outil ne modifie la base.
+
+| Élément | Fichier | Rôle |
+| --- | --- | --- |
+| Serveur | `app/Mcp/Servers/DokkenaServer.php` | nom, version, consignes en français |
+| Outil | `app/Mcp/Tools/SearchDishesTool.php` | chercher des plats : mot-clé, catégorie, prix max, sans piquant, sans allergène, en stock |
+| Outil | `app/Mcp/Tools/GetDishTool.php` | fiche d'un plat avec note moyenne et derniers avis |
+| Ressource | `app/Mcp/Resources/MenuResource.php` | `dokkena://menu` : la carte complète en Markdown |
+| Prompt | `app/Mcp/Prompts/PlanMealPrompt.php` | modèle de demande « menu pour N personnes, budget X » |
+| Route | `routes/ai.php` | `Mcp::local('dokkena', DokkenaServer::class)` |
+| Tests | `tests/Feature/DokkenaMcpTest.php` | 7 tests (`php artisan test`) |
+
+Les entrées sont validées avec `$request->validate()` et des messages en français. Les outils portent l'annotation `#[IsReadOnly]`.
+
+```bash
+composer require laravel/mcp
+php artisan mcp:inspector dokkena   # tester dans le navigateur (Node.js requis)
+php artisan test                    # lancer les tests
 ```
 
 ## Organisation du code (partie 1)
