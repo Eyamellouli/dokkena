@@ -20,7 +20,12 @@
                     </div>
                 </div>
                 <div class="col-lg-6 text-center">
-                    <img class="img-fluid hero-image wow zoomIn" src="{{ asset('img/hero.jpg') }}" alt="Assiette de couscous">
+                    {{-- Diaporama : les 4 plats cités dans le texte, en fondu (CSS uniquement) --}}
+                    <div class="hero-slideshow wow zoomIn">
+                        @foreach (['couscous-agneau' => 'Couscous à l\'agneau', 'brik-oeuf' => 'Brik à l\'œuf', 'ojja-merguez' => 'Ojja merguez', 'makroudh' => 'Makroudh au miel'] as $photo => $name)
+                            <img src="{{ asset("img/dishes/$photo.png") }}" alt="{{ $name }}">
+                        @endforeach
+                    </div>
                 </div>
             </div>
         </div>

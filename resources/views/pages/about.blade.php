@@ -14,16 +14,16 @@
                 <div class="col-lg-6">
                     <div class="row g-3">
                         <div class="col-6 text-start">
-                            <img class="img-fluid rounded-soft w-100 wow zoomIn" src="{{ asset('img/about-1.jpg') }}" alt="Ojja">
+                            <img class="img-fluid rounded-soft about-photo w-100 wow zoomIn" src="{{ asset('img/dishes/ojja-merguez.png') }}" alt="Ojja">
                         </div>
                         <div class="col-6 text-start">
-                            <img class="img-fluid rounded-soft w-75 wow zoomIn" data-wow-delay="0.2s" src="{{ asset('img/about-2.jpg') }}" alt="Brik" style="margin-top: 25%;">
+                            <img class="img-fluid rounded-soft about-photo w-75 wow zoomIn" data-wow-delay="0.2s" src="{{ asset('img/dishes/brik-oeuf.png') }}" alt="Brik" style="margin-top: 25%;">
                         </div>
                         <div class="col-6 text-end">
-                            <img class="img-fluid rounded-soft w-75 wow zoomIn" data-wow-delay="0.3s" src="{{ asset('img/about-3.jpg') }}" alt="Makroudh">
+                            <img class="img-fluid rounded-soft about-photo w-75 wow zoomIn" data-wow-delay="0.3s" src="{{ asset('img/dishes/makroudh.png') }}" alt="Makroudh">
                         </div>
                         <div class="col-6 text-end">
-                            <img class="img-fluid rounded-soft w-100 wow zoomIn" data-wow-delay="0.4s" src="{{ asset('img/about-4.jpg') }}" alt="Salade méchouia">
+                            <img class="img-fluid rounded-soft about-photo w-100 wow zoomIn" data-wow-delay="0.4s" src="{{ asset('img/dishes/salade-mechouia.png') }}" alt="Salade méchouia">
                         </div>
                     </div>
                 </div>
