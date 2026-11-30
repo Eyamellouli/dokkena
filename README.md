@@ -9,7 +9,8 @@ Projet Laravel réalisé en suivant le cours en trois parties :
 | 1 | Vitrine Blade : routes, contrôleurs, layout, partiels, contact | ✅ terminée |
 | 2 | Base de données, migrations, seeders, CRUD catégories et plats | ✅ terminée |
 | 3 | Fortify, rôles et permissions, avis, images, panier | ✅ terminée |
-| Bonus | Ansahni (assistante IA), serveur MCP | à venir |
+| Bonus IA | Ansahni, l'assistante qui compose un menu (Laravel AI SDK + Gemini) | ✅ terminé |
+| Bonus MCP | Serveur MCP | à venir |
 
 ## Installation (Laragon)
 
@@ -94,6 +95,31 @@ composer require spatie/laravel-permission
 php artisan vendor:publish --provider="Spatie\Permission\PermissionServiceProvider"
 php artisan lang:publish
 php artisan storage:link
+```
+
+## Bonus IA : Ansahni
+
+**Ansahni** (« conseille-moi » en tunisien) compose un menu à partir d'une demande libre, par exemple « 4 personnes, 60 DT, pas de piquant ». Page : `/ansahni` (route `ansahni.index`).
+
+| Élément | Détail |
+| --- | --- |
+| Paquet | `laravel/ai` (Laravel AI SDK, cours chapitre 8.2), fournisseur **Gemini** |
+| Agent | `app/Ai/Agents/AnsahniAgent.php` : `#[Provider(Lab::Gemini)]`, `#[UseCheapestModel]`, `#[Timeout(30)]`, consignes en français et carte du jour (plats en stock uniquement) |
+| Sortie structurée | `HasStructuredOutput` + `schema()` : `message` et `items` (`dish_id`, `quantity`) |
+| Sécurité | l'application ne fait pas confiance à l'IA : chaque plat est revérifié en base, la quantité est limitée au stock, le total est calculé côté serveur |
+| Protection | `AskAnsahniRequest` (Form Request), `#[Middleware('throttle:5,1')]`, erreur affichée proprement si la clé manque ou si le quota est atteint |
+| Panier | « Tout ajouter au panier » (`ansahni.cart`, `AddMenuToCartRequest`) remplit le même panier en session |
+
+Installation :
+
+```bash
+composer require laravel/ai
+```
+
+Puis, dans `.env`, la clé gratuite obtenue sur Google AI Studio (jamais sur GitHub) :
+
+```
+GEMINI_API_KEY=votre_clé
 ```
 
 ## Organisation du code (partie 1)

@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\DishController as AdminDishController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\AnsahniController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ContactController;
@@ -42,6 +43,11 @@ Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 Route::post('/cart/{dish}', [CartController::class, 'add'])->name('cart.add');
 Route::delete('/cart/{dish}', [CartController::class, 'remove'])->name('cart.remove');
 Route::delete('/cart', [CartController::class, 'clear'])->name('cart.clear');
+
+// Ansahni : l'assistante IA qui compose un menu (bonus IA)
+Route::get('/ansahni', [AnsahniController::class, 'index'])->name('ansahni.index');
+Route::post('/ansahni', [AnsahniController::class, 'ask'])->name('ansahni.ask');
+Route::post('/ansahni/cart', [AnsahniController::class, 'addToCart'])->name('ansahni.cart');
 
 // Contact : GET pour afficher, POST pour traiter, puis page de remerciement
 Route::get('/contact', [ContactController::class, 'create'])->name('contact.create');

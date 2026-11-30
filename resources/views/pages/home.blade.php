@@ -54,7 +54,7 @@
                 <div class="col-lg-3 col-sm-6 wow fadeInUp" data-wow-delay="0.4s">
                     <div class="feature-item">
                         <i class="fa fa-2x fa-comments text-primary mb-3"></i>
-                        <h5>Ansahni</h5>
+                        <h5><a href="{{ route('ansahni.index') }}">Ansahni</a></h5>
                         <p class="mb-0">Notre assistante vous conseille un menu selon vos envies.</p>
                     </div>
                 </div>

@@ -11,6 +11,7 @@
             <a href="{{ route('page.home') }}" class="nav-item nav-link {{ request()->routeIs('page.home') ? 'active' : '' }}">Accueil</a>
             <a href="{{ route('page.about') }}" class="nav-item nav-link {{ request()->routeIs('page.about') ? 'active' : '' }}">À propos</a>
             <a href="{{ route('dish.index') }}" class="nav-item nav-link {{ request()->routeIs('dish.*', 'category.*') ? 'active' : '' }}">La carte</a>
+            <a href="{{ route('ansahni.index') }}" class="nav-item nav-link {{ request()->routeIs('ansahni.*') ? 'active' : '' }}"><i class="fa fa-magic me-1"></i>Ansahni</a>
             <a href="{{ route('contact.create') }}" class="nav-item nav-link {{ request()->routeIs('contact.*') ? 'active' : '' }}">Contact</a>
         </div>
 
