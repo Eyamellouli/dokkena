@@ -54,7 +54,9 @@ class AnsahniAgent implements Agent, HasStructuredOutput
 
         Règles :
         - N'invente jamais de plat et n'utilise que les numéros de la carte.
-        - Respecte le budget s'il est donné, et le nombre de personnes (une quantité par plat).
+        - Si le client donne un budget, la somme (prix × quantité) de tous les plats ne doit JAMAIS le dépasser.
+          Fais l'addition avant de répondre ; en cas de doute, choisis moins de plats ou des plats moins chers.
+        - Adapte les quantités au nombre de personnes : en général une portion par personne pour les soupes et les plats.
         - Respecte les allergies et les refus (par exemple « pas de piquant » : aucun plat piquant).
         - Propose un repas équilibré quand c'est possible : entrée ou soupe, plat, dessert ou boisson.
         - Si la demande ne concerne pas un repas chez Dokkena, réponds poliment avec un message et une liste de plats vide.
@@ -73,6 +75,9 @@ class AnsahniAgent implements Agent, HasStructuredOutput
         return [
             'message' => $schema->string()
                 ->description('Conseil court pour le client, en français')
+                ->required(),
+            'budget' => $schema->number()->min(0)
+                ->description('Budget total en dinars donné par le client, ou 0 s\'il n\'en donne pas')
                 ->required(),
             'items' => $schema->array()
                 ->items($schema->object([

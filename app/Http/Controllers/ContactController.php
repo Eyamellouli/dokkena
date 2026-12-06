@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreContactRequest;
 use App\Models\ContactMessage;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Attributes\Controllers\Middleware;
 
 class ContactController extends Controller
 {
@@ -13,6 +14,8 @@ class ContactController extends Controller
         return view('contact.create');
     }
 
+    // ouvert à tous (pas besoin de compte), mais limité contre le spam : 3 messages par minute
+    #[Middleware('throttle:3,1')]
     public function store(StoreContactRequest $request)
     {
         $message = ContactMessage::create($request->validated());

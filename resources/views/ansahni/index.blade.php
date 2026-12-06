@@ -12,7 +12,7 @@
         <div class="container">
             <div class="row g-5">
                 <div class="col-lg-5">
-                    <form method="POST" action="{{ route('ansahni.ask') }}" class="form-card" novalidate>
+                    <form method="POST" action="{{ route('ansahni.ask') }}" class="form-card" id="ansahni-form" novalidate>
                         @csrf
                         <div class="d-flex align-items-center gap-3 mb-3">
                             <span class="ansahni-avatar"><i class="fa fa-comments"></i></span>
@@ -31,7 +31,7 @@
                             @endforeach
                         </div>
 
-                        <button type="submit" class="btn btn-primary w-100 py-3">
+                        <button type="submit" class="btn btn-primary w-100 py-3" id="ansahni-submit">
                             <i class="fa fa-magic me-2"></i>Ansahni, propose-moi un menu
                         </button>
                         <p class="small text-muted-soft mt-3 mb-0">
@@ -58,10 +58,26 @@
                                     </div>
                                 @endforeach
 
-                                <div class="d-flex justify-content-between align-items-baseline mt-4 mb-4">
+                                <div class="d-flex justify-content-between align-items-baseline mt-4 mb-3">
                                     <span class="h5 mb-0">Total du menu</span>
                                     <span class="price price-lg">{{ number_format($suggestion['total'], 2, ',', ' ') }} DT</span>
                                 </div>
+
+                                {{-- le budget est vérifié par Laravel, pas par l'IA --}}
+                                @if (($suggestion['budget'] ?? 0) > 0)
+                                    @if ($suggestion['over_budget'])
+                                        <x-alert type="warning">
+                                            <i class="fa fa-exclamation-triangle me-2"></i>Ce menu dépasse votre budget de
+                                            {{ number_format($suggestion['total'] - $suggestion['budget'], 2, ',', ' ') }} DT :
+                                            retirez un plat dans le panier, ou relancez Ansahni.
+                                        </x-alert>
+                                    @else
+                                        <p class="small text-success mb-4">
+                                            <i class="fa fa-check-circle me-1"></i>Dans votre budget de {{ number_format($suggestion['budget'], 2, ',', ' ') }} DT
+                                            (vérifié par Dokkena).
+                                        </p>
+                                    @endif
+                                @endif
 
                                 <form method="POST" action="{{ route('ansahni.cart') }}">
                                     @csrf
@@ -84,4 +100,12 @@
             </div>
         </div>
     </section>
+    {{-- pendant que Gemini répond (quelques secondes) : on le montre et on évite les doubles clics --}}
+    <script>
+        document.getElementById('ansahni-form').addEventListener('submit', () => {
+            const button = document.getElementById('ansahni-submit');
+            button.disabled = true;
+            button.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Ansahni réfléchit…';
+        });
+    </script>
 @endsection

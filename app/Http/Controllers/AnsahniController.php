@@ -7,6 +7,7 @@ use App\Http\Requests\AddMenuToCartRequest;
 use App\Http\Requests\AskAnsahniRequest;
 use App\Models\Dish;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Routing\Attributes\Controllers\Middleware;
 use Throwable;
 
@@ -24,9 +25,23 @@ class AnsahniController extends Controller
     public function ask(AskAnsahniRequest $request)
     {
         $dishes = Dish::with('category')->where('stock', '>', 0)->orderBy('category_id')->get();
+        $question = $request->validated('question');
 
         try {
-            $response = (new AnsahniAgent($dishes))->prompt($request->validated('question'));
+            $agent = new AnsahniAgent($dishes);
+            $response = $agent->prompt($question);
+            $lines = $this->checkedLines($response, $dishes);
+            $budget = (float) ($response['budget'] ?? 0);
+
+            // l'IA calcule mal : Laravel refait l'addition. Si le budget est dépassé,
+            // on redemande UNE fois un menu moins cher, en donnant le chiffre exact.
+            if ($budget > 0 && $lines->sum('subtotal') > $budget) {
+                $response = $agent->prompt(
+                    "{$question}\n\nAttention : ta proposition précédente coûtait {$lines->sum('subtotal')} DT, "
+                    ."au-dessus du budget de {$budget} DT. Propose un autre menu dont le total ne dépasse pas {$budget} DT."
+                );
+                $lines = $this->checkedLines($response, $dishes);
+            }
         } catch (Throwable $e) {
             report($e); // détail technique dans storage/logs/laravel.log
 
@@ -34,8 +49,26 @@ class AnsahniController extends Controller
                 ->with('error', 'Ansahni est indisponible pour le moment (clé API absente ou quota atteint). Réessayez dans un instant.');
         }
 
-        // On ne fait pas confiance à l'IA : chaque plat est revérifié en base, le total est calculé ici
-        $lines = collect($response['items'] ?? [])
+        $total = $lines->sum('subtotal');
+
+        return to_route('ansahni.index')->withInput()->with('ansahni', [
+            'question' => $question,
+            'message' => $response['message'] ?? '',
+            'lines' => $lines->all(),
+            'total' => $total,
+            'budget' => $budget,
+            // vérifié par Laravel, pas par l'IA
+            'over_budget' => $budget > 0 && $total > $budget,
+        ]);
+    }
+
+    /**
+     * On ne fait pas confiance à l'IA : chaque plat est revérifié en base,
+     * la quantité est limitée au stock, et les sous-totaux sont calculés ici.
+     */
+    private function checkedLines($response, Collection $dishes): Collection
+    {
+        return collect($response['items'] ?? [])
             ->filter(fn ($item) => $dishes->contains('id', $item['dish_id'] ?? null))
             ->map(function ($item) use ($dishes) {
                 $dish = $dishes->firstWhere('id', $item['dish_id']);
@@ -52,13 +85,6 @@ class AnsahniController extends Controller
                 ];
             })
             ->values();
-
-        return to_route('ansahni.index')->withInput()->with('ansahni', [
-            'question' => $request->validated('question'),
-            'message' => $response['message'] ?? '',
-            'lines' => $lines->all(),
-            'total' => $lines->sum('subtotal'),
-        ]);
     }
 
     // « Tout ajouter au panier » : même tableau [id => quantité] que CartController
