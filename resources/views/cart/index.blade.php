@@ -50,9 +50,15 @@
                                 <span class="h5 mb-0">Total</span>
                                 <span class="price price-lg">{{ number_format($total, 2, ',', ' ') }} DT</span>
                             </div>
-                            <button type="button" class="btn btn-primary w-100 py-3 mb-3" disabled title="Paiement non inclus dans le projet">
-                                Commander
-                            </button>
+                            {{-- un visiteur est d'abord envoyé vers la connexion (middleware auth), puis ramené ici --}}
+                            <a href="{{ route('checkout.create') }}" class="btn btn-primary w-100 py-3 mb-2">
+                                <i class="fa fa-check me-2"></i>Commander
+                            </a>
+                            @guest
+                                <p class="small text-muted-soft text-center mb-3">Vous devrez vous connecter ou créer un compte.</p>
+                            @else
+                                <div class="mb-3"></div>
+                            @endguest
                             <form method="POST" action="{{ route('cart.clear') }}">
                                 @csrf
                                 @method('DELETE')

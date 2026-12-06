@@ -9,6 +9,7 @@ Projet Laravel réalisé en suivant le cours en trois parties :
 | 1 | Vitrine Blade : routes, contrôleurs, layout, partiels, contact | ✅ terminée |
 | 2 | Base de données, migrations, seeders, CRUD catégories et plats | ✅ terminée |
 | 3 | Fortify, rôles et permissions, avis, images, panier | ✅ terminée |
+| Plus | Commande en ligne : livraison, à emporter ou sur place, suivi client, gestion par le gérant | ✅ terminé |
 | Bonus IA | Ansahni, l'assistante qui compose un menu (Laravel AI SDK + Gemini) | ✅ terminé |
 | Bonus MCP | Serveur MCP « Dokkena » (laravel/mcp) : la carte consultable par un assistant IA | ✅ terminé |
 
@@ -38,7 +39,7 @@ Mot de passe commun : **`Dokkena2026!`** (comptes de test, à supprimer avant to
 | Rôle | E-mail | Ce qu'il peut faire |
 | --- | --- | --- |
 | admin | `admin@dokkena.test` | tout (règle `Gate::before`), page « Rôles et droits », rôles des comptes |
-| manager | `manager@dokkena.test` | catégories et plats (`category.manage`, `dish.manage`) |
+| manager | `manager@dokkena.test` | catégories, plats et commandes (`category.manage`, `dish.manage`, `order.manage`) |
 | support | `support@dokkena.test` | modérer les avis, lire les messages (`review.moderate`, `contact.view`) |
 | customer | `client@dokkena.test` | panier, avis sur les plats, suppression de ses propres avis |
 
@@ -96,6 +97,20 @@ php artisan vendor:publish --provider="Spatie\Permission\PermissionServiceProvid
 php artisan lang:publish
 php artisan storage:link
 ```
+
+## Commande en ligne
+
+Le panier (en session) se valide par une vraie commande, sans paiement en ligne : le client paie en espèces à la réception.
+
+| Étape | Détail |
+| --- | --- |
+| Panier → **Commander** | `checkout.create` : `CheckoutController` porte `#[Middleware('auth')]`, un visiteur passe d'abord par la connexion puis revient |
+| Formulaire | livraison (adresse obligatoire), à emporter, ou sur place (numéro de table obligatoire), téléphone tunisien, remarque : `StoreOrderRequest`, messages en français |
+| Enregistrement | `DB::transaction` + `lockForUpdate` : stock vérifié, commande et lignes créées, stock diminué, panier vidé ; tout ou rien |
+| Tables | `orders` (client, mode, adresse, téléphone, statut, total) et `order_items` (nom et prix recopiés au moment de la commande) |
+| Mes commandes | `order.index`, `order.show` : `OrderPolicy` (le client ne voit que les siennes, sinon 403) |
+| Gestion | `admin.order.*` avec `permission:order.manage` (gérant) : liste filtrable par statut, changement de statut ; annuler remet les plats en stock |
+| Tests | `tests/Feature/OrderTest.php` : 8 tests |
 
 ## Bonus IA : Ansahni
 

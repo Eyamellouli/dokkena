@@ -14,13 +14,14 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // L'ordre compte : rôles avant comptes, catégories avant plats, plats et comptes avant avis
+        // L'ordre compte : rôles avant comptes, catégories avant plats, plats et comptes avant avis et commandes
         $this->call([
             RolePermissionSeeder::class,
             UserSeeder::class,
             CategorySeeder::class,
             DishSeeder::class,
             ReviewSeeder::class,
+            OrderSeeder::class,
         ]);
     }
 }

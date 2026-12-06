@@ -93,6 +93,16 @@
                             </li>
                         @endcan
 
+                        @can('order.manage')
+                            <li class="nav-header">COMMANDES</li>
+                            <li class="nav-item">
+                                <a href="{{ route('admin.order.index') }}" class="nav-link {{ request()->routeIs('admin.order.*') ? 'active' : '' }}">
+                                    <i class="nav-icon bi bi-receipt"></i>
+                                    <p>Commandes</p>
+                                </a>
+                            </li>
+                        @endcan
+
                         @canany(['review.moderate', 'contact.view'])
                             <li class="nav-header">SERVICE CLIENT</li>
                         @endcanany

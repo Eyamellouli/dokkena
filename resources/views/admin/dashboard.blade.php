@@ -32,6 +32,19 @@
                 </a>
             </div>
         @endcan
+        @can('order.manage')
+            <div class="col-md-6 col-xl-3">
+                <a href="{{ route('admin.order.index', ['status' => 'received']) }}" class="card stat-card text-decoration-none h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <span class="stat-icon badge-blue"><i class="bi bi-receipt"></i></span>
+                        <div>
+                            <div class="stat-value">{{ $newOrderCount }}</div>
+                            <div class="stat-label">nouvelles commandes</div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        @endcan
         @can('review.moderate')
             <div class="col-md-6 col-xl-3">
                 <a href="{{ route('admin.review.index') }}" class="card stat-card text-decoration-none h-100">

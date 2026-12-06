@@ -37,4 +37,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(Review::class);
     }
+
+    // Un client passe PLUSIEURS commandes
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
 }

@@ -15,7 +15,7 @@ class RolePermissionSeeder extends Seeder
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         // ressource.action, en anglais
-        foreach (['category.manage', 'dish.manage', 'review.moderate', 'contact.view', 'role.manage'] as $name) {
+        foreach (['category.manage', 'dish.manage', 'order.manage', 'review.moderate', 'contact.view', 'role.manage'] as $name) {
             Permission::findOrCreate($name);
         }
 
@@ -26,7 +26,7 @@ class RolePermissionSeeder extends Seeder
         Role::findOrCreate('customer'); // aucun droit d'administration
 
         Role::findOrCreate('manager')->syncPermissions([
-            'category.manage', 'dish.manage',
+            'category.manage', 'dish.manage', 'order.manage',
         ]);
 
         Role::findOrCreate('support')->syncPermissions([

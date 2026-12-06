@@ -4,14 +4,17 @@ use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DishController as AdminDishController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AnsahniController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DishController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
@@ -44,6 +47,14 @@ Route::post('/cart/{dish}', [CartController::class, 'add'])->name('cart.add');
 Route::delete('/cart/{dish}', [CartController::class, 'remove'])->name('cart.remove');
 Route::delete('/cart', [CartController::class, 'clear'])->name('cart.clear');
 
+// Commande et « Mes commandes » (connexion exigée par #[Middleware('auth')] sur les contrôleurs)
+Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
+Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+Route::get('/orders', [OrderController::class, 'index'])->name('order.index');
+Route::get('/orders/{order}', [OrderController::class, 'show'])
+    ->whereNumber('order')
+    ->name('order.show');
+
 // Ansahni : l'assistante IA qui compose un menu (bonus IA)
 Route::get('/ansahni', [AnsahniController::class, 'index'])->name('ansahni.index');
 Route::post('/ansahni', [AnsahniController::class, 'ask'])->name('ansahni.ask');
@@ -59,7 +70,7 @@ Route::get('/contact/thanks', [ContactController::class, 'thanks'])->name('conta
 Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     // tableau de bord : toute l'équipe (au moins une permission d'administration)
     Route::get('/', [DashboardController::class, 'index'])
-        ->middleware('permission:category.manage|dish.manage|review.moderate|contact.view|role.manage')
+        ->middleware('permission:category.manage|dish.manage|order.manage|review.moderate|contact.view|role.manage')
         ->name('dashboard');
 
     Route::resource('categories', AdminCategoryController::class)->names('category')
@@ -67,6 +78,9 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
 
     Route::resource('dishes', AdminDishController::class)->names('dish')
         ->middleware('permission:dish.manage');
+
+    Route::resource('orders', AdminOrderController::class)->only(['index', 'show', 'update'])->names('order')
+        ->middleware('permission:order.manage');
 
     Route::resource('reviews', AdminReviewController::class)->only(['index', 'destroy'])->names('review')
         ->middleware('permission:review.moderate');

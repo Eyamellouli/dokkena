@@ -28,7 +28,9 @@
                         <i class="fa fa-user-circle me-1"></i>{{ auth()->user()->name }}
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end">
-                        @canany(['category.manage', 'dish.manage', 'review.moderate', 'contact.view', 'role.manage'])
+                        <li><a class="dropdown-item" href="{{ route('order.index') }}"><i class="fa fa-receipt me-2"></i>Mes commandes</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        @canany(['category.manage', 'dish.manage', 'order.manage', 'review.moderate', 'contact.view', 'role.manage'])
                             <li><a class="dropdown-item" href="{{ route('admin.dashboard') }}"><i class="fa fa-cog me-2"></i>Espace gestion</a></li>
                             <li><hr class="dropdown-divider"></li>
                         @endcanany

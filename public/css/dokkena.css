@@ -585,6 +585,66 @@ a.badge-soft:hover { filter: brightness(.96); }
     object-fit: cover;
 }
 
+/* ---------- Commandes ---------- */
+.mode-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+    border: 1px solid var(--dk-border);
+    border-radius: var(--dk-radius);
+    background: var(--dk-surface);
+    cursor: pointer;
+    transition: .2s;
+}
+
+.mode-option i { color: var(--dk-blue); font-size: 1.2rem; }
+.btn-check:checked + .mode-option { border-color: var(--dk-blue); background: var(--dk-blue-soft); color: var(--dk-blue-dark); }
+
+.order-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+    color: var(--dk-text);
+    background: var(--dk-surface);
+    border: 1px solid var(--dk-border);
+    border-radius: var(--dk-radius);
+    transition: .2s;
+}
+
+.order-row > div { flex-grow: 1; }
+.order-row:hover { color: var(--dk-text); border-color: #D9D5CD; transform: translateY(-1px); }
+
+.order-steps {
+    display: flex;
+    gap: 8px;
+}
+
+.order-step {
+    flex: 1;
+    padding: 12px;
+    font-size: 14px;
+    text-align: center;
+    color: var(--dk-muted);
+    background: var(--dk-surface);
+    border: 1px solid var(--dk-border);
+    border-radius: 10px;
+}
+
+.order-step .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: #D9D5CD;
+}
+
+.order-step.done { color: var(--dk-blue-dark); background: var(--dk-blue-soft); border-color: transparent; }
+.order-step.done .dot { background: var(--dk-blue); }
+
 /* ---------- Bonus : Ansahni ---------- */
 .ansahni-avatar {
     width: 44px;
