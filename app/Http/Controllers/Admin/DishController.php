@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use App\Http\Requests\StoreDishRequest;
 use App\Http\Requests\UpdateDishRequest;
 use App\Models\Category;
@@ -11,10 +12,19 @@ use Illuminate\Support\Facades\Storage;
 
 class DishController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        // recherche facultative : /admin/dishes?q=couscous (nom du plat ou de sa catégorie)
+        $search = $request->query('q');
+
         // with('category') : évite le problème N + 1 dans la liste
-        $dishes = Dish::with('category')->latest('id')->paginate(10);
+        $dishes = Dish::with('category')
+            ->when($search, fn ($query) => $query->where(fn ($q) => $q
+                ->where('name', 'like', "%{$search}%")
+                ->orWhereRelation('category', 'name', 'like', "%{$search}%")))
+            ->latest('id')
+            ->paginate(10)
+            ->withQueryString(); // la pagination garde ?q=
 
         return view('admin.dishes.index', compact('dishes'));
     }

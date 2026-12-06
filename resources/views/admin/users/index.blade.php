@@ -3,11 +3,12 @@
 @section('title', 'Comptes')
 
 @section('content')
+    @include('admin.partials.search', ['placeholder' => 'Rechercher un compte : nom ou e-mail…', 'results' => $users])
     <div class="card">
         <div class="table-responsive">
             <table class="table align-middle mb-0">
                 <thead>
-                    <tr><th>Nom</th><th>E-mail</th><th>Inscrit le</th><th style="width: 320px;">Rôle</th></tr>
+                    <tr><th>Nom</th><th>E-mail</th><th>Inscrit le</th><th style="width: 320px;">Rôle</th><th class="text-end">Action</th></tr>
                 </thead>
                 <tbody>
                     @foreach ($users as $user)
@@ -31,6 +32,15 @@
                                         <button type="submit" class="btn btn-sm btn-outline-primary">Enregistrer</button>
                                     </form>
                                 @endif
+                            </td>
+                            <td class="text-end">
+                                {{-- pas de bouton pour son propre compte ni pour un admin (le contrôleur le vérifie aussi) --}}
+                                @unless ($user->is(auth()->user()) || $user->hasRole('admin'))
+                                    @include('admin.partials.delete-button', [
+                                        'action' => route('admin.user.destroy', $user),
+                                        'confirm' => "Supprimer le compte de {$user->name} ?",
+                                    ])
+                                @endunless
                             </td>
                         </tr>
                     @endforeach

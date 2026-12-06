@@ -9,6 +9,7 @@
 @endsection
 
 @section('content')
+    @include('admin.partials.search', ['placeholder' => 'Rechercher un plat : couscous, brik, boissons…', 'results' => $dishes])
     <div class="card">
         <div class="table-responsive">
             <table class="table align-middle mb-0">

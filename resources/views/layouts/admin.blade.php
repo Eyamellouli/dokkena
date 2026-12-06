@@ -159,6 +159,9 @@
                     @if (session('success'))
                         <x-alert><i class="bi bi-check-circle me-2"></i>{{ session('success') }}</x-alert>
                     @endif
+                    @if (session('error'))
+                        <x-alert type="danger"><i class="bi bi-exclamation-circle me-2"></i>{{ session('error') }}</x-alert>
+                    @endif
 
                     @yield('content')
                 </div>

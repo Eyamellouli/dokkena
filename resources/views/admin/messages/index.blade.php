@@ -3,6 +3,7 @@
 @section('title', 'Messages de contact')
 
 @section('content')
+    @include('admin.partials.search', ['placeholder' => 'Rechercher un message : nom, e-mail, sujet…', 'results' => $messages])
     <div class="card">
         <div class="table-responsive">
             <table class="table align-middle mb-0">

@@ -91,6 +91,6 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::resource('roles', RoleController::class)->only(['index', 'edit', 'update'])->names('role')
         ->middleware('permission:role.manage');
 
-    Route::resource('users', UserController::class)->only(['index', 'update'])->names('user')
+    Route::resource('users', UserController::class)->only(['index', 'update', 'destroy'])->names('user')
         ->middleware('permission:role.manage');
 });

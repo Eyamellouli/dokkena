@@ -3,6 +3,7 @@
 @section('title', 'Avis clients')
 
 @section('content')
+    @include('admin.partials.search', ['placeholder' => 'Rechercher un avis : client, plat ou commentaire…', 'results' => $reviews])
     <div class="card">
         <div class="table-responsive">
             <table class="table align-middle mb-0">

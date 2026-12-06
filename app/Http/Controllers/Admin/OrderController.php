@@ -14,10 +14,23 @@ class OrderController extends Controller
     {
         // filtre facultatif par statut : /admin/orders?status=received
         $status = $request->query('status');
+        // recherche : numéro de commande, nom ou e-mail du client, téléphone, table
+        $search = $request->query('q');
 
         $orders = Order::with('user')
             ->withCount('items')
             ->when(array_key_exists($status, Order::STATUSES), fn ($query) => $query->where('status', $status))
+            ->when($search, function ($query) use ($search) {
+                // un petit nombre (« 4 ») = un numéro de commande ; sinon client ou téléphone
+                if (ctype_digit($search) && strlen($search) < 5) {
+                    return $query->where('id', $search);
+                }
+
+                return $query->where(fn ($q) => $q
+                    ->where('phone', 'like', "%{$search}%")
+                    ->orWhereRelation('user', 'name', 'like', "%{$search}%")
+                    ->orWhereRelation('user', 'email', 'like', "%{$search}%"));
+            })
             ->latest('id')
             ->paginate(15)
             ->withQueryString();

@@ -3,11 +3,12 @@
 @section('title', 'Commandes')
 
 @section('content')
+    @include('admin.partials.search', ['placeholder' => 'Rechercher une commande : n°, client, téléphone…', 'results' => $orders, 'keep' => ['status' => $status]])
     {{-- filtre par statut --}}
     <div class="d-flex flex-wrap gap-2 mb-3">
-        <a href="{{ route('admin.order.index') }}" class="btn btn-sm {{ $status ? 'btn-light' : 'btn-primary' }}">Toutes</a>
+        <a href="{{ route('admin.order.index', array_filter(['q' => request('q')])) }}" class="btn btn-sm {{ $status ? 'btn-light' : 'btn-primary' }}">Toutes</a>
         @foreach (\App\Models\Order::STATUSES as $value => $label)
-            <a href="{{ route('admin.order.index', ['status' => $value]) }}" class="btn btn-sm {{ $status === $value ? 'btn-primary' : 'btn-light' }}">{{ $label }}</a>
+            <a href="{{ route('admin.order.index', array_filter(['status' => $value, 'q' => request('q')])) }}" class="btn btn-sm {{ $status === $value ? 'btn-primary' : 'btn-light' }}">{{ $label }}</a>
         @endforeach
     </div>
 
